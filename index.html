@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnak '26 - Entry Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #5c0c10, #160406 70%);
+      color: #fff;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(24, 6, 8, 0.9);
+      border: 1px solid rgba(255, 196, 61, 0.35);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      animation: fadeUp 0.5s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 { text-align: center; font-size: 1.6rem; color: #ffc43d; margin-bottom: 4px; }
+    .subtitle { text-align: center; font-size: 0.9rem; color: #d8c2c2; margin-bottom: 22px; }
+    label { display: block; font-size: 0.88rem; margin-bottom: 6px; color: #f3e6e6; font-weight: 500; }
+    input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #ffc43d;
+      box-shadow: 0 0 0 3px rgba(255, 196, 61, 0.2);
+    }
+    .choices { display: flex; gap: 10px; margin-bottom: 18px; }
+    .choice-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .choice-btn.active {
+      border-color: #ffc43d;
+      background: rgba(255, 196, 61, 0.18);
+      color: #ffc43d;
+      transform: translateY(-2px);
+    }
+    .conditional {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+    }
+    .conditional.show { max-height: 220px; opacity: 1; }
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffc43d, #e69d00);
+      color: #1c0506;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button[type="submit"]:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255, 196, 61, 0.35); }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+    #thankYou { display: none; text-align: center; animation: fadeUp 0.4s ease; }
+    .pass-badge {
+      display: inline-block;
+      margin: 14px 0;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px dashed #ffc43d;
+      background: rgba(255, 196, 61, 0.12);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffc43d;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <form id="entryForm">
+      <h1>Karnak '26 - Entry Form</h1>
+      <p class="subtitle">MBITS Techno-Cultural Event</p>
+
+      <label for="name">1. Full Name</label>
+      <input type="text" id="name" placeholder="Enter your full name" required />
+
+      <label>2. Select Category</label>
+      <div class="choices">
+        <button type="button" class="choice-btn" id="btnStudent" onclick="setCategory('Student')">Student</button>
+        <button type="button" class="choice-btn" id="btnPublic" onclick="setCategory('Public')">Public</button>
+      </div>
+
+      <div id="studentFields" class="conditional">
+        <label for="college">3. College / School Name</label>
+        <input type="text" id="college" placeholder="Enter college or school name" />
+
+        <label for="branch">4. Class / Branch</label>
+        <input type="text" id="branch" placeholder="e.g., S5 CSE" />
+      </div>
+
+      <div id="mobileField" class="conditional">
+        <label for="mobile" id="mobileLabel">Mobile Number</label>
+        <input type="tel" id="mobile" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" />
+      </div>
+
+      <button type="submit" id="submitBtn" disabled>Submit Entry</button>
+    </form>
+
+    <div id="thankYou">
+      <h1>Registration Confirmed</h1>
+      <p class="subtitle">Show this Entry ID at the MBITS gate</p>
+      <div class="pass-badge" id="passId">K26-001</div>
+      <p style="font-size:0.88rem; color:#d8c2c2; margin-top:8px;">Welcome to Karnak '26!</p>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzZLDiA4_dv9xbDFYPCtreCratlNCaMZiEg_d4D_1766opMYSJLvDDDBSSFP8uHDIjTIg/exec";
+    let selectedCategory = "";
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.getElementById("btnStudent").classList.toggle("active", cat === "Student");
+      document.getElementById("btnPublic").classList.toggle("active", cat === "Public");
+
+      const studentFields = document.getElementById("studentFields");
+      const mobileField = document.getElementById("mobileField");
+      const college = document.getElementById("college");
+      const branch = document.getElementById("branch");
+      const mobile = document.getElementById("mobile");
+      const mobileLabel = document.getElementById("mobileLabel");
+
+      mobileField.classList.add("show");
+      mobile.required = true;
+      document.getElementById("submitBtn").disabled = false;
+
+      if (cat === "Student") {
+        studentFields.classList.add("show");
+        college.required = true;
+        branch.required = true;
+        mobileLabel.textContent = "5. Mobile Number";
+      } else {
+        studentFields.classList.remove("show");
+        college.required = false;
+        branch.required = false;
+        college.value = "";
+        branch.value = "";
+        mobileLabel.textContent = "3. Mobile Number";
+      }
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        category: selectedCategory,
+        college: document.getElementById("college").value.trim(),
+        branch: document.getElementById("branch").value.trim(),
+        mobile: document.getElementById("mobile").value.trim()
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        document.getElementById("passId").textContent = result.id || "CONFIRMED";
+        document.getElementById("entryForm").style.display = "none";
+        document.getElementById("thankYou").style.display = "block";
+      } catch (err) {
+        alert("Could not submit. Please check your connection and try again.");
+        btn.disabled = false;
+        btn.textContent = "Submit Entry";
+      }
+    });
+  </script>
+</body>
+</html>
