@@ -269,14 +269,14 @@
       };
 
       try {
-        await fetch(SCRIPT_URL, {
+        const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const localSeq = String(Date.now()).slice(-4);
-        document.getElementById("passId").textContent = "K27-" + localSeq;
+        const result = await res.json();
+
+        document.getElementById("passId").textContent = result.id || "CONFIRMED";
         document.getElementById("entryForm").style.display = "none";
         document.getElementById("thankYou").style.display = "block";
       } catch (err) {
